@@ -4,12 +4,10 @@ const { asyncHandler } = require('../middlewares/errorHandler');
 
 const prisma = new PrismaClient();
 
-// Create a review (client only for completed orders)
 const createReview = asyncHandler(async (req, res) => {
   const validatedData = reviewSchema.parse(req.body);
   const { rating, comment, orderId } = validatedData;
 
-  // Check if order exists and is completed
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
@@ -30,7 +28,6 @@ const createReview = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if the order belongs to the current client
   if (order.clientId !== req.user.id) {
     return res.status(403).json({
       success: false,
@@ -38,7 +35,6 @@ const createReview = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if order is completed
   if (order.status !== 'completed') {
     return res.status(400).json({
       success: false,
@@ -46,7 +42,6 @@ const createReview = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if review already exists for this order
   if (order.review) {
     return res.status(409).json({
       success: false,
@@ -85,11 +80,9 @@ const createReview = asyncHandler(async (req, res) => {
   });
 });
 
-// Get reviews for a specific service
 const getServiceReviews = asyncHandler(async (req, res) => {
-  const { id } = req.params; // service id
+  const { id } = req.params; 
 
-  // Check if service exists
   const service = await prisma.service.findUnique({
     where: { id },
     select: { id: true, title: true }
@@ -117,7 +110,6 @@ const getServiceReviews = asyncHandler(async (req, res) => {
     }
   });
 
-  // Calculate average rating
   const avgRating = await prisma.review.aggregate({
     where: { serviceId: id },
     _avg: { rating: true },
@@ -137,7 +129,6 @@ const getServiceReviews = asyncHandler(async (req, res) => {
   });
 });
 
-// Get all reviews by the current user (client)
 const getMyReviews = asyncHandler(async (req, res) => {
   const reviews = await prisma.review.findMany({
     where: { clientId: req.user.id },
@@ -166,15 +157,12 @@ const getMyReviews = asyncHandler(async (req, res) => {
   });
 });
 
-// Update a review (client only - own reviews)
 const updateReview = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const validatedData = reviewSchema.partial().parse(req.body);
 
-  // Remove orderId from update data as it shouldn't be changed
   const { orderId, ...updateData } = validatedData;
 
-  // Check if review exists and belongs to the current client
   const existingReview = await prisma.review.findUnique({
     where: { id }
   });
@@ -219,11 +207,9 @@ const updateReview = asyncHandler(async (req, res) => {
   });
 });
 
-// Delete a review (client only - own reviews)
 const deleteReview = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  // Check if review exists and belongs to the current client
   const existingReview = await prisma.review.findUnique({
     where: { id }
   });

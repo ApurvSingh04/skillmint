@@ -4,12 +4,10 @@ const { asyncHandler } = require('../middlewares/errorHandler');
 
 const prisma = new PrismaClient();
 
-// Create a new order (client only)
 const createOrder = asyncHandler(async (req, res) => {
   const validatedData = orderSchema.parse(req.body);
   const { serviceId } = validatedData;
 
-  // Check if service exists
   const service = await prisma.service.findUnique({
     where: { id: serviceId },
     include: {
@@ -30,7 +28,6 @@ const createOrder = asyncHandler(async (req, res) => {
     });
   }
 
-  // Prevent ordering own service
   if (service.freelancerId === req.user.id) {
     return res.status(400).json({
       success: false,
@@ -72,7 +69,6 @@ const createOrder = asyncHandler(async (req, res) => {
   });
 });
 
-// Get all orders for the current user
 const getOrders = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   const userRole = req.user.role;
@@ -80,7 +76,6 @@ const getOrders = asyncHandler(async (req, res) => {
   let orders;
 
   if (userRole === 'client') {
-    // Client sees their orders
     orders = await prisma.order.findMany({
       where: { clientId: userId },
       include: {
@@ -102,7 +97,6 @@ const getOrders = asyncHandler(async (req, res) => {
       }
     });
   } else if (userRole === 'freelancer') {
-    // Freelancer sees orders for their services
     orders = await prisma.order.findMany({
       where: {
         service: {
@@ -139,7 +133,6 @@ const getOrders = asyncHandler(async (req, res) => {
   });
 });
 
-// Get orders for freelancer (specific endpoint)
 const getFreelancerOrders = asyncHandler(async (req, res) => {
   const orders = await prisma.order.findMany({
     where: {
@@ -176,13 +169,11 @@ const getFreelancerOrders = asyncHandler(async (req, res) => {
   });
 });
 
-// Update order status (freelancer only for their services)
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const validatedData = orderStatusSchema.parse(req.body);
   const { status } = validatedData;
 
-  // Check if order exists and if it's for the freelancer's service
   const existingOrder = await prisma.order.findUnique({
     where: { id },
     include: {
@@ -208,12 +199,11 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     });
   }
 
-  // Validate status transition
   const currentStatus = existingOrder.status;
   const validTransitions = {
     pending: ['in_progress'],
     in_progress: ['completed'],
-    completed: [] // Cannot change from completed
+    completed: []
   };
 
   if (!validTransitions[currentStatus].includes(status)) {
@@ -255,7 +245,6 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   });
 });
 
-// Get single order by ID
 const getOrderById = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user.id;
@@ -293,7 +282,6 @@ const getOrderById = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if user is authorized to view this order
   const isAuthorized = 
     (userRole === 'client' && order.clientId === userId) ||
     (userRole === 'freelancer' && order.service.freelancerId === userId);

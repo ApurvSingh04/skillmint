@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting seed process...');
 
-  // Clear existing data
   await prisma.review.deleteMany({});
   await prisma.order.deleteMany({});
   await prisma.service.deleteMany({});
@@ -14,7 +13,6 @@ async function main() {
 
   console.log('🧹 Cleared existing data');
 
-  // Create users
   const hashedPassword = await bcrypt.hash('password123', 12);
 
   const freelancer1 = await prisma.user.create({
@@ -55,7 +53,6 @@ async function main() {
 
   console.log('👥 Created users');
 
-  // Create services
   const service1 = await prisma.service.create({
     data: {
       title: 'Professional Logo Design',
@@ -94,7 +91,6 @@ async function main() {
 
   console.log('🛍️ Created services');
 
-  // Create orders
   const order1 = await prisma.order.create({
     data: {
       clientId: client1.id,
@@ -129,7 +125,6 @@ async function main() {
 
   console.log('📦 Created orders');
 
-  // Create reviews for completed orders
   await prisma.review.create({
     data: {
       rating: 5,

@@ -6,12 +6,10 @@ const { asyncHandler } = require('../middlewares/errorHandler');
 
 const prisma = new PrismaClient();
 
-// Register new user
 const register = asyncHandler(async (req, res) => {
   const validatedData = registerSchema.parse(req.body);
   const { name, email, password, role } = validatedData;
 
-  // Check if user already exists
   const existingUser = await prisma.user.findUnique({
     where: { email }
   });
@@ -23,10 +21,8 @@ const register = asyncHandler(async (req, res) => {
     });
   }
 
-  // Hash password
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  // Create user
   const user = await prisma.user.create({
     data: {
       name,
@@ -43,7 +39,6 @@ const register = asyncHandler(async (req, res) => {
     }
   });
 
-  // Generate JWT token
   const token = generateToken({ userId: user.id, role: user.role });
 
   res.status(201).json({
@@ -55,13 +50,10 @@ const register = asyncHandler(async (req, res) => {
     }
   });
 });
-
-// Login user
 const login = asyncHandler(async (req, res) => {
   const validatedData = loginSchema.parse(req.body);
   const { email, password } = validatedData;
 
-  // Find user by email
   const user = await prisma.user.findUnique({
     where: { email }
   });
@@ -73,7 +65,6 @@ const login = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check password
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
@@ -83,7 +74,6 @@ const login = asyncHandler(async (req, res) => {
     });
   }
 
-  // Generate JWT token
   const token = generateToken({ userId: user.id, role: user.role });
 
   res.json({
@@ -101,7 +91,6 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
-// Get current user profile
 const getProfile = asyncHandler(async (req, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.user.id },

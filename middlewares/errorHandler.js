@@ -3,7 +3,6 @@ const { ZodError } = require('zod');
 const errorHandler = (error, req, res, next) => {
   console.error('Error:', error);
 
-  // Zod validation errors
   if (error instanceof ZodError) {
     return res.status(400).json({
       success: false,
@@ -15,7 +14,6 @@ const errorHandler = (error, req, res, next) => {
     });
   }
 
-  // Prisma errors
   if (error.code === 'P2002') {
     return res.status(409).json({
       success: false,
@@ -31,7 +29,6 @@ const errorHandler = (error, req, res, next) => {
     });
   }
 
-  // JWT errors
   if (error.name === 'JsonWebTokenError') {
     return res.status(401).json({
       success: false,
@@ -46,7 +43,6 @@ const errorHandler = (error, req, res, next) => {
     });
   }
 
-  // Default server error
   res.status(error.statusCode || 500).json({
     success: false,
     message: error.message || 'Internal server error',

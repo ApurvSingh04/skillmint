@@ -4,7 +4,6 @@ const { asyncHandler } = require('../middlewares/errorHandler');
 
 const prisma = new PrismaClient();
 
-// Create a new service (freelancer only)
 const createService = asyncHandler(async (req, res) => {
   const validatedData = serviceSchema.parse(req.body);
   const { title, description, price } = validatedData;
@@ -34,7 +33,6 @@ const createService = asyncHandler(async (req, res) => {
   });
 });
 
-// Get all services with pagination
 const getServices = asyncHandler(async (req, res) => {
   const { page = 1, limit = 10 } = paginationSchema.parse(req.query);
   const skip = (page - 1) * limit;
@@ -141,7 +139,6 @@ const getServiceById = asyncHandler(async (req, res) => {
     });
   }
 
-  // Calculate average rating
   const avgRating = await prisma.review.aggregate({
     where: { serviceId: service.id },
     _avg: { rating: true }
@@ -160,12 +157,10 @@ const getServiceById = asyncHandler(async (req, res) => {
   });
 });
 
-// Update service (freelancer only - own service)
 const updateService = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const validatedData = serviceUpdateSchema.parse(req.body);
 
-  // Check if service exists and belongs to the freelancer
   const existingService = await prisma.service.findUnique({
     where: { id }
   });
@@ -205,11 +200,9 @@ const updateService = asyncHandler(async (req, res) => {
   });
 });
 
-// Delete service (freelancer only - own service)
 const deleteService = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  // Check if service exists and belongs to the freelancer
   const existingService = await prisma.service.findUnique({
     where: { id },
     include: {
@@ -235,7 +228,6 @@ const deleteService = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if service has active orders
   if (existingService._count.orders > 0) {
     return res.status(400).json({
       success: false,

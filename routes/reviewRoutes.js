@@ -10,10 +10,8 @@ const { authenticate, authorize } = require('../middlewares/auth');
 
 const router = express.Router();
 
-// Public routes
 router.get('/services/:id/reviews', getServiceReviews);
 
-// Protected routes - client only
 router.post('/', authenticate, authorize('client'), createReview);
 router.get('/my-reviews', authenticate, authorize('client'), getMyReviews);
 router.patch('/:id', authenticate, authorize('client'), updateReview);

@@ -14,7 +14,7 @@ const authenticate = async (req, res, next) => {
       });
     }
 
-    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+    const token = authHeader.substring(7); 
 
     if (!token) {
       return res.status(401).json({
@@ -25,7 +25,7 @@ const authenticate = async (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
-    // Get user from database
+    
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: {
